@@ -12,20 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# AID/fs configs
+# A/B
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
+
+AB_OTA_POSTINSTALL_CONFIG += \
+    RUN_POSTINSTALL_system=true \
+    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
+    FILESYSTEM_TYPE_system=ext4 \
+    POSTINSTALL_OPTIONAL_system=true
+
+AB_OTA_POSTINSTALL_CONFIG += \
+    RUN_POSTINSTALL_vendor=true \
+    POSTINSTALL_PATH_vendor=bin/checkpoint_gc \
+    FILESYSTEM_TYPE_vendor=ext4 \
+    POSTINSTALL_OPTIONAL_vendor=true
+
 PRODUCT_PACKAGES += \
-    fs_config_files
-    
-# Inherit Pixel Launcher Extended
-$(call inherit-product, vendor/PixelLauncherExtended/PixelLauncher.mk)
-PIXEL_LAUNCHER_VARIANT := glance22
-ENABLE_LOCAL_COLOR_POPUPS := true
-ENABLE_OVERVIEW_SELECTIONS := true
-ENABLE_OVERVIEW_SHARING_TO_PEOPLE := true
-ENABLE_QUICKSTEP_LIVE_TILE := true
-ENABLE_REGION_SAMPLING := true
-ENABLE_SMARTSPACE_DISMISS := true
-QUICK_WALLPAPER_PICKER := true
+    checkpoint_gc \
+    otapreopt_script
 
 # AAPT
 PRODUCT_AAPT_CONFIG := normal
@@ -68,7 +72,7 @@ PRODUCT_ODM_PROPERTIES += \
     vendor.audio.offload.track.enable=false
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml
+    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_policy_configuration.xml
 
 # Bluetooth
 PRODUCT_VENDOR_PROPERTIES += \
@@ -89,15 +93,19 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
     persist.vendor.btstack.enable.lpa=true \
     persist.vendor.btstack.enable.twsplus=false
 
+PRODUCT_PACKAGES += \
+    android.hardware.bluetooth@1.1.vendor \
+    audio.bluetooth.default \
+    com.qualcomm.qti.bluetooth_audio@1.0.vendor \
+    libldacBT_enc \
+    libldacBT_abr \
+    vendor.qti.hardware.bluetooth_audio@2.1.vendor \
+    vendor.qti.hardware.btconfigstore@1.0.vendor \
+    vendor.qti.hardware.btconfigstore@2.0.vendor
+
 # Camera
 PRODUCT_VENDOR_PROPERTIES += \
     camera.disable_zsl_mode=true
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/etc/textclassifier/actions_suggestions.universal.model:$(TARGET_COPY_OUT_SYSTEM)/etc/textclassifier/actions_suggestions.universal.model \
-    $(LOCAL_PATH)/etc/textclassifier/lang_id.model:$(TARGET_COPY_OUT_SYSTEM)/etc/textclassifier/lang_id.model \
-    $(LOCAL_PATH)/etc/textclassifier/textclassifier.en.model:$(TARGET_COPY_OUT_SYSTEM)/etc/textclassifier/textclassifier.en.model \
-    $(LOCAL_PATH)/etc/textclassifier/textclassifier.universal.model:$(TARGET_COPY_OUT_SYSTEM)/etc/textclassifier/textclassifier.universal.model
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
@@ -167,6 +175,12 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 PRODUCT_PACKAGES += \
     android.hardware.drm@1.4-service.clearkey
+
+# Boot
+PRODUCT_PACKAGES += \
+    android.hardware.boot@1.2-impl-qti \
+    android.hardware.boot@1.2-impl-qti.recovery \
+    android.hardware.boot@1.2-service
 
 # Fastboot
 PRODUCT_PACKAGES += \
@@ -269,11 +283,22 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 # QTI
 TARGET_COMMON_QTI_COMPONENTS := \
-    all \
+    adreno \
+    alarm \
+    audio \
+    av \
+    bt \
     charging \
-    dsprpcd \
-    keymaster \
-    qseecomd
+    display \
+    gps \
+    init \
+    media \
+    overlay \
+    perf \
+    telephony \
+    usb \
+    wfd \
+    wlan
 
 # Recovery
 PRODUCT_VENDOR_PROPERTIES += \
@@ -331,19 +356,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.sys.thermal.data.path=/data/vendor/thermal/
 
-# Vendor Service Manager
-PRODUCT_PACKAGES += \
-    vndservicemanager
-
 # Vendor
 $(call inherit-product, vendor/xiaomi/lmi/lmi-vendor.mk)
 
 # Verified Boot
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.verified_boot.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.verified_boot.xml
-
-# VNDK
-PRODUCT_EXTRA_VNDK_VERSIONS := 30
 
 PRODUCT_PACKAGES += \
     android.hardware.drm@1.4.vendor \
